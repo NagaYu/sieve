@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.venv310/
+venv/
+.DS_Store
+.claude/
+# local working files (test corpora, virtualenv logs)
+.work/
+*.log
+# files the running app writes
+sieve_export_*/

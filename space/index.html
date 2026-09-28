@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sieve — RAG context auditor</title>
+  <meta name="description" content="Find out whether a RAG failure came from retrieval or generation, which retrieved chunks are unsafe, and how many tokens were wasted. The real engine runs in your browser.">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">🧫</span>
+      <div>
+        <h1>Sieve</h1>
+        <p class="tagline">Audit what your RAG retrieved: retrieval vs generation failures, unsafe chunks, wasted tokens.</p>
+      </div>
+    </div>
+    <div id="engine" class="engine loading" role="status" aria-live="polite">
+      <span class="dot"></span><span id="engine-text">Starting the engine…</span>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" class="tab active" data-tab="context" aria-selected="true">Audit context</button>
+    <button role="tab" class="tab" data-tab="full" aria-selected="false">Audit with answer</button>
+    <button role="tab" class="tab" data-tab="scan" aria-selected="false">Scan one chunk</button>
+    <button role="tab" class="tab" data-tab="about" aria-selected="false">About</button>
+  </nav>
+
+  <main>
+    <!-- ───────────── Audit context ───────────── -->
+    <section id="tab-context" class="panel active" role="tabpanel">
+      <p class="lead">
+        Before generation: paste the question and the chunks your retriever returned. Sieve tells you whether the
+        context can answer the question (<b>retrieval_miss</b>, <b>answerability_gap</b>), whether any chunk is
+        <b>unsafe</b> to pass on, and how much of the context is <b>bloat</b>. Everything runs in this browser tab.
+      </p>
+      <div class="grid">
+        <div class="inputs">
+          <label class="field">Example <select id="ctx-example"></select></label>
+          <label class="field">Question <input id="ctx-query" type="text"></label>
+          <label class="field">Retrieved chunks
+            <span class="hint">JSON array of strings or <code>{"chunk_id", "doc_id", "text"}</code> objects — or plain text with chunks separated by a line containing only <code>---</code></span>
+            <textarea id="ctx-chunks" rows="14" spellcheck="false"></textarea></label>
+          <button id="run-context" class="primary" disabled>Audit context</button>
+        </div>
+        <div class="results" id="ctx-results">
+          <div class="placeholder">Pick an example and press <b>Audit context</b>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── Audit with answer ───────────── -->
+    <section id="tab-full" class="panel" role="tabpanel" hidden>
+      <p class="lead">
+        After generation: add the answer your model produced. Sieve traces every number, date, quote and name in the
+        answer back to a chunk, flags claims no chunk supports (<b>unsupported_answer</b>), and measures which chunks
+        were never used and what they cost.
+      </p>
+      <div class="grid">
+        <div class="inputs">
+          <label class="field">Example <select id="full-example"></select></label>
+          <label class="field">Question <input id="full-query" type="text"></label>
+          <label class="field">Retrieved chunks
+            <span class="hint">same format as on the first tab</span>
+            <textarea id="full-chunks" rows="10" spellcheck="false"></textarea></label>
+          <label class="field">Answer <textarea id="full-answer" rows="4"></textarea></label>
+          <div class="row">
+            <label class="field">Input price per 1K tokens (USD) <input id="full-price" type="number" min="0" max="1000" step="0.001" value="0.003"></label>
+            <label class="field">Requests per month <input id="full-monthly" type="number" min="0" step="1000" value="100000"></label>
+          </div>
+          <button id="run-full" class="primary" disabled>Audit with answer</button>
+        </div>
+        <div class="results" id="full-results">
+          <div class="placeholder">Pick an example and press <b>Audit with answer</b>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── Scan ───────────── -->
+    <section id="tab-scan" class="panel" role="tabpanel" hidden>
+      <p class="lead">
+        Retrieved documents are untrusted input. Paste one chunk to see prompt-injection, hidden-text, exfiltration and
+        secret findings with their exact positions. Sieve reports and locates; whether to pass the chunk on is your call.
+      </p>
+      <div class="grid">
+        <div class="inputs">
+          <label class="field">Example <select id="scan-example"></select></label>
+          <label class="field">Chunk text <textarea id="scan-text" rows="12" spellcheck="false"></textarea></label>
+          <button id="run-scan" class="primary" disabled>Scan</button>
+        </div>
+        <div class="results" id="scan-results">
+          <div class="placeholder">Pick an example and press <b>Scan</b>.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────── About ───────────── -->
+    <section id="tab-about" class="panel prose" role="tabpanel" hidden>
+      <h2>Why Sieve exists</h2>
+      <p>Most RAG failures start in retrieval, not in the generator. Before you rewrite the prompt, check whether the
+        retriever brought back what the question needs. Sieve attributes each failure to one side:</p>
+      <ul>
+        <li><b>retrieval_miss</b> (retrieval) — the chunks do not contain the question's key terms.</li>
+        <li><b>answerability_gap</b> (retrieval) — the chunks are on topic but lack what the question asks for: a number
+          for "how much", a date for "when", a name for "who is".</li>
+        <li><b>unsupported_answer</b> (generation) — the answer states numbers, dates, names or a negation that no chunk supports.</li>
+        <li><b>bloated_context</b> (cost) — most of the context tokens were never used or were duplicates.</li>
+        <li><b>unsafe_context</b> (security) — a chunk carries a prompt injection, hidden instructions, an exfiltration lure
+          or a high-confidence secret. Always reported first.</li>
+      </ul>
+      <h2>Three rules the code follows</h2>
+      <ol>
+        <li><b>Sieve never retrieves, never generates and never accepts provider credentials.</b> You send the question,
+          the chunks and the answer from your own stack; Sieve only diagnoses them.</li>
+        <li><b>Everything is local and deterministic.</b> Rules, not an LLM judge: the same input always gets the same
+          verdict at no per-call cost.</li>
+        <li><b>Unverified is never shown as clean.</b> A check that failed is <code>"error"</code>, a check that did not
+          apply is <code>null</code>, and neither is ever rounded to "no problem".</li>
+      </ol>
+      <h2>How this page works</h2>
+      <p>This is a static Space. <code>sieve.py</code> — byte-identical to <code>app.py</code> of the Gradio build — runs
+        under <a href="https://pyodide.org">Pyodide</a> in a Web Worker in your browser. Nothing you type is sent anywhere.
+        Each call has a time limit; if it is exceeded, the worker is restarted and the result is an <b>error</b>, never a
+        clean audit. The first visit downloads the Python runtime and pandas (about 20&nbsp;MB).</p>
+      <p>The in-browser demo keeps no history and has no REST API or batch mode. For the dashboard, CSV batch audits,
+        corpus hygiene and the HTTP API, run the Gradio build: <code>pip install -r requirements.txt &amp;&amp; python app.py</code>.</p>
+      <h2>Links</h2>
+      <ul>
+        <li>Source, Gradio build and tests: <a href="https://github.com/NagaYu/sieve">github.com/NagaYu/sieve</a></li>
+        <li>Engine and rule inventory: <a href="https://huggingface.co/NagaYu/sieve-rag-auditor">NagaYu/sieve-rag-auditor</a></li>
+        <li>Benchmark with a held-out split: <a href="https://huggingface.co/datasets/NagaYu/sieve-eval">NagaYu/sieve-eval</a></li>
+      </ul>
+      <p class="muted">Sieve checks properties it can verify: key-term coverage, required elements, claim traceability,
+        known threat patterns and duplicate text. A clean audit does not mean the answer is right, and pattern-based threat
+        detection can be evaded and can misfire.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    Apache-2.0 · <a href="https://github.com/NagaYu/sieve">GitHub</a> ·
+    <a href="https://huggingface.co/NagaYu/sieve-rag-auditor">Engine</a> ·
+    <a href="https://huggingface.co/datasets/NagaYu/sieve-eval">Benchmark</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
