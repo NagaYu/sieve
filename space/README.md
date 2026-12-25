@@ -87,4 +87,10 @@ the documentation, so treat these numbers as an upper bound. Every miss is liste
 - Engine and rule inventory: [NagaYu/sieve-rag-auditor](https://huggingface.co/NagaYu/sieve-rag-auditor)
 - Benchmark: [NagaYu/sieve-eval](https://huggingface.co/datasets/NagaYu/sieve-eval)
 
-License: Apache-2.0
+## License
+
+Proprietary — Copyright (c) 2026 Yuta Nagao, all rights reserved.
+This repository is public for evaluation only; no licence to use, copy,
+modify, or distribute is granted. The project is available for
+acquisition or licensing — contact via
+https://nagayu-portfolio.nagayu.workers.dev/en

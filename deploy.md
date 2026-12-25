@@ -30,7 +30,7 @@ Then open http://127.0.0.1:7860. `python app.py --selftest` runs the 22 self-tes
 1. Open https://huggingface.co/new-space.
 2. Settings:
    - **Space name**: `sieve` (any name works)
-   - **License**: `apache-2.0`
+   - **License**: `other`
    - **Select the Space SDK**: **Gradio** (Blank template)
    - **Space hardware**: **CPU basic** is enough (2 vCPU · 16 GB)
    - **Visibility**: choose **Private** if you will audit real data.

@@ -261,4 +261,10 @@ security guide that quotes an attack).
 
 ## License
 
-Apache-2.0. The evaluation script `run_eval.py` is under the same license.
+Proprietary — Copyright (c) 2026 Yuta Nagao, all rights reserved.
+This repository is public for evaluation only; no licence to use, copy,
+modify, or distribute is granted. The project is available for
+acquisition or licensing — contact via
+https://nagayu-portfolio.nagayu.workers.dev/en
+
+The evaluation script `run_eval.py` is under the same license.

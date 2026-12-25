@@ -26,7 +26,7 @@ pip install -r requirements.txt && python app.py
 1. https://huggingface.co/new-space を開きます。
 2. 次のように設定します。
    - **Space name**: `sieve`(任意の名前で構いません)
-   - **License**: `apache-2.0`
+   - **License**: `other`
    - **Select the Space SDK**: **Gradio**(テンプレートは Blank)
    - **Space hardware**: **CPU basic**(2 vCPU · 16 GB)で十分です
    - **Visibility**: 実データを診断するなら **Private** を推奨します。
