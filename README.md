@@ -7,7 +7,7 @@ sdk: gradio
 sdk_version: 6.28.0
 app_file: app.py
 pinned: false
-license: apache-2.0
+license: other
 short_description: "Audit RAG context: retrieval vs generation, wasted tokens"
 ---
 
@@ -417,4 +417,10 @@ GitHub Actions ([`.github/workflows/tests.yml`](.github/workflows/tests.yml)) ru
 
 Sieve only checks properties it can verify: key-term coverage, required elements, claim traceability, known threat patterns and duplicate text. It does **not** guarantee that an answer is correct, complete or useful. A clean audit means none of these checks found a problem; it does not mean the answer is right. Pattern-based threat detection can be evaded and can misfire. Use it as a signal, together with your own review.
 
-License: Apache-2.0
+## License
+
+Proprietary — Copyright (c) 2026 Yuta Nagao, all rights reserved.
+This repository is public for evaluation only; no licence to use, copy,
+modify, or distribute is granted. The project is available for
+acquisition or licensing — contact via
+https://nagayu-portfolio.nagayu.workers.dev/en

@@ -1,6 +1,6 @@
 ---
 pretty_name: Sieve Eval
-license: apache-2.0
+license: other
 language:
   - en
   - ja

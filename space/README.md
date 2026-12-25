@@ -6,7 +6,7 @@ colorTo: purple
 sdk: static
 app_file: index.html
 pinned: false
-license: apache-2.0
+license: other
 short_description: "Audit RAG context: retrieval vs generation, wasted tokens"
 tags:
   - rag
